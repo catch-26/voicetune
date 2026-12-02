@@ -208,7 +208,7 @@ Training runs on PyTorch. The order is:
 1. ROCm GPU (AMD) or CUDA GPU (NVIDIA), depending on `TORCH_BACKEND`.
 2. CPU. This is slow but works.
 
-`TORCH_BACKEND` is asked on the first run: `rocm7.2` (AMD, default), `cu128` (NVIDIA), `cpu` or `auto`. `DEVICE=cpu ./run.sh` forces the CPU.
+`TORCH_BACKEND` is asked on the first run: `rocm7.2` (AMD, default), `cu132` (NVIDIA), `cpu` or `auto`. `DEVICE=cpu ./run.sh` forces the CPU.
 
 With several GPUs, the first run lists them and asks which one to use. The answer is saved as `GPU=` in `config.env` and exported as `HIP_VISIBLE_DEVICES` and `CUDA_VISIBLE_DEVICES`. Delete that line to be asked again.
 
@@ -224,7 +224,7 @@ All settings are in `config.env`. The main ones:
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `TORCH_BACKEND` | `rocm7.2` | PyTorch build: `rocm7.2`, `cu128`, `cpu`, `auto` |
+| `TORCH_BACKEND` | `rocm7.2` | PyTorch build: `rocm7.2`, `cu132`, `cpu`, `auto` |
 | `ENGINE` | `parakeet` | STT engine: `parakeet` or `whisper` |
 | `PARAKEET_MODEL` | `nvidia/parakeet-tdt-0.6b-v3` | Parakeet model id or local `.nemo` path |
 | `WHISPER_MODEL` | `base` | Whisper size |
