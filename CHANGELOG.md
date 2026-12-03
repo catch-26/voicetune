@@ -4,6 +4,10 @@ Each release has a section headed `# <id> (<YYYY-MM-DD>)`, newest at the top, wh
 
 # Unreleased
 
+# lx0jt (2026-12-03)
+
+- `run.sh` installs each environment with a lock file next to its requirements (`stt/requirements-whisper.lock`, `stt/requirements-parakeet.lock`, `tts/requirements.lock`), so every package except torch and torchaudio gets the same version on every install.
+- Updated Python packages, among them transformers 5.24.1 for Whisper, huggingface_hub 2.5.0 for Whisper and Parakeet, pyyaml 6.0.4 for TTS, and cmake 4.4.5 and ziglang 0.17.1 for the uv tools.
 - lightning is no longer pinned directly for Parakeet. NeMo 3.0.0 allows only lightning 2.4.0 or older, and the version now comes from `stt/requirements-parakeet.lock` (still 2.4.0).
 - The TTS workflow can train an English voice. The new `TTS_LANG` setting (`de` or `en`) picks the prompts, the phonemizer, the Whisper language for the clip check and evaluation, and the default base weights (Kokoro-82M v1.0 for English). German works as before; output files are now named `kokoro-<lang>-<voice>.*`.
 - Pin espeakng-loader 0.2.4 (bundled espeak-ng 1.52.0), phonemizer-fork 3.3.2 and spaCy 3.8.18 for TTS, and install the spaCy model en_core_web_sm 3.8.0 from a pinned URL with sha256 instead of downloading it at run time.
