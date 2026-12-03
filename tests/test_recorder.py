@@ -188,5 +188,6 @@ def test_heartbeat_keeps_lease(tmp_path):
         time.sleep(2)
         assert status(base + "/beat?id=0&c=a", b"") == 409
         assert json.loads(get(base + "/next?c=c"))["id"] == 0
+        assert status(base + "/retake?id=0&c=a", b"") == 409
     finally:
         p.kill()

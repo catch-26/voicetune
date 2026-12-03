@@ -93,15 +93,16 @@ class H(http.server.BaseHTTPRequestHandler):
             return self.send("{}")
         if u.path == "/retake":
             with lock:
-                if owner.get(i, c) != c: return self.fail(409)
+                o, t = lease.get(i, (c, 0))
+                if owner.get(i, c) != c or (o != c and t >= time.monotonic()): return self.fail(409)
                 man.pop(i, None); lease[i] = (c, time.monotonic() + LEASE_S); write_manifest()
             return self.send("{}")
         size = int(self.headers.get("Content-Length") or -1)
         if not 0 < size <= MAX_UPLOAD: return self.fail(413 if size > 0 else 411)
+        raw = self.rfile.read(size)
         with lock:
             if lease.get(i, (c,))[0] != c or (i in man and i not in lease): return self.fail(409)
             lease[i] = (c, time.monotonic() + LEASE_S)
-        raw = self.rfile.read(size)
         ct = self.headers.get("Content-Type", "")
         ext = "m4a" if "mp4" in ct else "ogg" if "ogg" in ct else "webm"
         src, wav, t = f"data/raw/{i:05d}.{ext}", f"data/wav/{i:05d}.wav", f".{threading.get_ident()}.tmp"

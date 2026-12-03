@@ -16,7 +16,7 @@
 </div>
 <script>
 let id, mr, chunks, lastId, stream, dev, tm, hb;
-const cid = localStorage.cid = localStorage.cid || crypto.randomUUID();
+const cid = (localStorage.cid = localStorage.cid || crypto.randomUUID()) + '.' + (sessionStorage.tab = sessionStorage.tab || crypto.randomUUID().slice(0, 8));
 const ua = navigator.userAgent;
 const guess = (/Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\/|FxiOS/.test(ua) ? 'Firefox' : /Chrome\/|CriOS/.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Browser')
  + ' on ' + (/Android/.test(ua) ? 'Android' : /iPhone|iPad|iPod/.test(ua) ? 'iOS' : /Windows/.test(ua) ? 'Windows' : /CrOS/.test(ua) ? 'ChromeOS' : /Macintosh|Mac OS X/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : 'unknown OS');
@@ -41,6 +41,6 @@ b.onclick=async()=>{if(mr&&mr.state=='recording'){mr.stop();b.textContent='recor
    ok=s.ok;if(ok&&(await s.json()).done){t.textContent='all done, close this page';b.disabled=true;return}}catch(e){return stopped()}
   if(ok)lastId=id;await next();if(!ok)c.textContent='upload failed, please read again   '+c.textContent});
  b.textContent='stop';b.style.background='#f66'};
-r.onclick=async()=>{if(lastId==null)return;try{await fetch('/retake?id='+lastId+q(),{method:'POST'})}catch(e){return stopped()}await next()};
+r.onclick=async()=>{if(lastId==null||(mr&&mr.state=='recording'))return;try{await fetch('/retake?id='+lastId+q(),{method:'POST'})}catch(e){return stopped()}await next()};
 pl.onclick=()=>{if(lastId!=null)new Audio('/wav?id='+lastId).play()};
 </script>

@@ -27,7 +27,6 @@ import zoneinfo
 
 ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyz"
 PATTERN = re.compile(r"(\d{4})\.(\d{2})\.(\d{2})(?:\.([2-9]|[1-9]\d+))?")
-TZ = zoneinfo.ZoneInfo("Europe/Vienna")
 
 
 def git(root, *args, stdin=None):
@@ -63,9 +62,14 @@ def valid(v):
 
 
 def next_version(root, day=None):
-    day = day or datetime.datetime.now(TZ).date()
+    day = day or datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Vienna")).date()
     base = day.strftime("%Y.%m.%d")
     taken = set(git(root, "tag", "-l", f"v{base}*").decode().split())
+    try:
+        remote = git(root, "ls-remote", "--tags", "origin", f"refs/tags/v{base}*").decode().split()
+        taken |= {r.removeprefix("refs/tags/") for r in remote if r.startswith("refs/tags/")}
+    except subprocess.CalledProcessError:
+        pass
     if f"v{base}" not in taken:
         return base
     n = 2
