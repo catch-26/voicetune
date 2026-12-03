@@ -1,4 +1,4 @@
-import hmac, http.cookies, http.server, json, os, secrets, shutil, ssl, subprocess, sys, socket, threading, time
+import glob, hmac, http.cookies, http.server, json, os, secrets, shutil, ssl, subprocess, sys, socket, threading, time
 from urllib.parse import urlparse, parse_qs
 PORT = int(os.environ["PORT"]); N = int(os.environ["N_PROMPTS"])
 TTS = "tts" in os.environ.get("RUN", "")
@@ -35,7 +35,8 @@ def write_manifest():
 TOTAL = min(N, len(prompts))
 MAX_UPLOAD = 64 << 20
 LEASE_S = float(os.environ.get("RECORDER_LEASE_S", 300))
-lock = threading.Lock(); lease = {}
+lock = threading.Lock(); lease = {}; owner = {}
+def recorded(): return sum(i < TOTAL for i in man)
 KEY = os.environ.get("RECORDER_KEY") or "".join(secrets.choice("abcdefghjkmnpqrstuvwxyz23456789") for _ in range(8))
 
 class H(http.server.BaseHTTPRequestHandler):
@@ -68,11 +69,12 @@ class H(http.server.BaseHTTPRequestHandler):
                     if t < now or i in man: del lease[i]
                 mine = sorted(i for i, (o, _) in lease.items() if o == c)
                 todo = mine or [i for i in range(TOTAL) if i not in man and i not in lease][:1]
-                if not todo:
-                    if not lease: return self.send(json.dumps({"done": True}))
-                    return self.send(json.dumps({"wait": len(lease), "n": len(man), "total": TOTAL}))
-                i = todo[0]; lease[i] = (c, now + LEASE_S)
-                return self.send(json.dumps({"id": i, "lang": prompts[i][0], "text": prompts[i][1], "n": len(man), "total": TOTAL}))
+                if todo:
+                    i = todo[0]; lease[i] = (c, now + LEASE_S)
+                    r = {"id": i, "lang": prompts[i][0], "text": prompts[i][1], "n": recorded(), "total": TOTAL}
+                else:
+                    r = {"wait": len(lease), "n": recorded(), "total": TOTAL} if lease else {"done": True}
+            return self.send(json.dumps(r))
         if p == "/wav":
             i = self.rid()
             if i is None or not os.path.exists(f"data/wav/{i:05d}.wav"): return self.fail(404)
@@ -82,22 +84,38 @@ class H(http.server.BaseHTTPRequestHandler):
         if not self.authorized(): return self.fail(403)
         u = urlparse(self.path); i = self.rid()
         if i is None or u.path not in ("/save", "/retake"): return self.fail(400)
+        c = self.arg("c")
         if u.path == "/retake":
             with lock:
-                man.pop(i, None); lease[i] = (self.arg("c"), time.monotonic() + LEASE_S); write_manifest()
+                if owner.get(i, c) != c: return self.fail(409)
+                man.pop(i, None); lease[i] = (c, time.monotonic() + LEASE_S); write_manifest()
             return self.send("{}")
         size = int(self.headers.get("Content-Length") or -1)
         if not 0 < size <= MAX_UPLOAD: return self.fail(413 if size > 0 else 411)
+        with lock:
+            if lease.get(i, (c,))[0] != c or (i in man and i not in lease): return self.fail(409)
+            lease[i] = (c, time.monotonic() + LEASE_S)
         raw = self.rfile.read(size)
         ct = self.headers.get("Content-Type", "")
-        src = f"data/raw/{i:05d}." + ("m4a" if "mp4" in ct else "ogg" if "ogg" in ct else "webm"); open(src, "wb").write(raw)
-        wav = f"data/wav/{i:05d}.wav"
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-ac", "1", "-ar", "16000", wav], check=True)
+        ext = "m4a" if "mp4" in ct else "ogg" if "ogg" in ct else "webm"
+        src, wav, t = f"data/raw/{i:05d}.{ext}", f"data/wav/{i:05d}.wav", f".{threading.get_ident()}.tmp"
+        open(src + t, "wb").write(raw)
+        try: subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src + t, "-ac", "1", "-ar", "16000", "-f", "wav", wav + t], check=True)
+        except subprocess.CalledProcessError:
+            for f in (src + t, wav + t):
+                if os.path.exists(f): os.remove(f)
+            return self.fail(422)
         with lock:
-            man[i] = {"id": i, "lang": prompts[i][0], "text": prompts[i][1], "wav": wav, "raw": src, "device": self.arg("c"), "mic": self.arg("m")}
-            lease.pop(i, None); write_manifest(); self.send("{}")
-            if len(man) >= TOTAL:
-                print("target reached, exiting recorder"); sys.stdout.flush(); os._exit(0)
+            if lease.get(i, (None,))[0] != c:
+                os.remove(src + t); os.remove(wav + t); return self.fail(409)
+            for f in glob.glob(f"data/raw/{i:05d}.*"):
+                if not f.endswith(".tmp"): os.remove(f)
+            os.replace(src + t, src); os.replace(wav + t, wav)
+            man[i] = {"id": i, "lang": prompts[i][0], "text": prompts[i][1], "wav": wav, "raw": src, "device": self.arg("d"), "mic": self.arg("m")}
+            owner[i] = c; lease.pop(i, None); write_manifest(); n = recorded()
+        self.send(json.dumps({"done": n >= TOTAL}))
+        if n >= TOTAL:
+            print("target reached, exiting recorder"); sys.stdout.flush(); os._exit(0)
     def log_message(self, *a): pass
 
 srv = http.server.ThreadingHTTPServer(("0.0.0.0", PORT), H)

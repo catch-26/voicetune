@@ -5,7 +5,7 @@ Each release has a section headed `# <id> (<YYYY-MM-DD>)`, newest at the top, wh
 # Unreleased
 
 - Several devices can record at the same time. Each device gets a different sentence, reserved for it for 5 minutes, and the counter shows the sentences recorded on all devices. The recorder asks for a device name, and `data/manifest.jsonl` stores it with the microphone name in `device` and `mic`.
-- The recorder keeps Safari uploads as `data/raw/<id>.m4a` instead of `.webm`.
+- The recorder keeps uploads from Safari as `data/raw/<id>.m4a` and from Firefox as `.ogg` instead of `.webm`, and answers with an error instead of closing the connection when an upload cannot be decoded.
 
 # lx0jt (2026-12-03)
 

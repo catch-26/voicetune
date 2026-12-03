@@ -155,15 +155,21 @@ def test_save_tags_device_and_retake_returns_to_device(tmp_path):
     p, base = start(tmp_path, "stt", n=3)
     try:
         assert json.loads(get(base + "/next?c=a"))["id"] == 0
-        req = urllib.request.Request(k(base + "/save?id=0&c=a&m=USB%20mic"), data=clip.read_bytes(), method="POST", headers={"Content-Type": "audio/mp4"})
+        req = urllib.request.Request(k(base + "/save?id=0&c=a&d=phone&m=USB%20mic"), data=clip.read_bytes(), method="POST", headers={"Content-Type": "audio/mp4"})
         urllib.request.urlopen(req, context=CTX, timeout=30).read()
         row = json.loads((tmp_path / "data/manifest.jsonl").read_text(encoding="utf8"))
-        assert (row["device"], row["mic"], row["raw"]) == ("a", "USB mic", "data/raw/00000.m4a")
+        assert (row["device"], row["mic"], row["raw"]) == ("phone", "USB mic", "data/raw/00000.m4a")
+        assert sorted(os.listdir(tmp_path / "data/raw")) == ["00000.m4a"]
+        assert status(base + "/retake?id=0&c=b", b"") == 409
+        assert status(base + "/save?id=0&c=b", clip.read_bytes()) == 409
         assert get(base + "/wav?id=0")[:4] == b"RIFF"
         assert json.loads(get(base + "/next?c=a"))["id"] == 1
         assert json.loads(get(base + "/next?c=b"))["id"] == 2
         post(base + "/retake?id=0&c=a")
         assert json.loads(get(base + "/next?c=a"))["id"] == 0
         assert json.loads(get(base + "/next?c=b"))["id"] == 2
+        assert status(base + "/save?id=2&c=a", clip.read_bytes()) == 409
+        assert status(base + "/save?id=2&c=b", b"not audio") == 422
+        assert not [f for f in os.listdir(tmp_path / "data/raw") if f.endswith(".tmp")]
     finally:
         p.kill()
