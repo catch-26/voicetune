@@ -89,14 +89,16 @@ When recording starts, the terminal prints a URL such as `https://<ip>:8443/?k=<
 
 1. Open the URL in a browser, on the same machine or on a phone in the same network.
 2. Accept the warning about the self-signed certificate.
-3. Do the microphone check and listen to the playback.
+3. Enter a device name, do the microphone check and listen to the playback.
 4. Read each sentence aloud.
+
+Several devices can record at the same time with the same URL. Each device gets a different sentence, which stays reserved for it for 5 minutes. The counter shows the sentences recorded on all devices. Each entry in `data/manifest.jsonl` stores the device name (`device`) and the browser's microphone name (`mic`), so you can see which microphone recorded which sentence. Recording with several microphones keeps the noise of one microphone out of the fine-tune.
 
 With several languages, the prompts alternate between them and show the language tag. You can stop at any time. Run `./run.sh` again to continue where you stopped.
 
 At about 5.5 seconds per sentence, 400 sentences take about 35 minutes and 650 sentences take about 1 hour.
 
-For TTS, the recorder keeps each original upload in `data/raw/<id>.webm` and asks the browser for unprocessed audio (no echo cancellation, noise suppression or automatic gain) at 128 kbps.
+For TTS, the recorder keeps each original upload in `data/raw/<id>.<ext>` (`webm`, or `m4a` from Safari) and asks the browser for unprocessed audio (no echo cancellation, noise suppression or automatic gain) at 128 kbps.
 
 ### Your own sentences
 

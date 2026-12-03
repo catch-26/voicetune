@@ -4,6 +4,9 @@ Each release has a section headed `# <id> (<YYYY-MM-DD>)`, newest at the top, wh
 
 # Unreleased
 
+- Several devices can record at the same time. Each device gets a different sentence, reserved for it for 5 minutes, and the counter shows the sentences recorded on all devices. The recorder asks for a device name, and `data/manifest.jsonl` stores it with the microphone name in `device` and `mic`.
+- The recorder keeps Safari uploads as `data/raw/<id>.m4a` instead of `.webm`.
+
 # lx0jt (2026-12-03)
 
 - `run.sh` installs each environment with a lock file next to its requirements (`stt/requirements-whisper.lock`, `stt/requirements-parakeet.lock`, `tts/requirements.lock`), so every package except torch and torchaudio gets the same version on every install.
