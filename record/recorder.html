@@ -6,6 +6,7 @@
 <button id=tb style="font-size:1.3em;padding:16px 30px">test record</button>
 <p><audio id=ta controls></audio></p>
 <p style="text-align:left;font-size:0.95em">tips: normal dictation pace, no extra pauses; say punctuation only if you would dictate it; a misread sentence is fine, just tap retake; take a break every 50.</p>
+<p>device name <input id=dn size=14 placeholder="e.g. pixel7"></p>
 <button id=go style="font-size:1.3em;padding:16px 30px" disabled>sounds fine, start</button>
 </div>
 <div id=main hidden>
@@ -14,18 +15,28 @@
 <p><button id=r>retake last</button> <button id=pl>play last</button></p>
 </div>
 <script>
-let id, mr, chunks, lastId, stream;
+let id, mr, chunks, lastId, stream, dev, tm;
+const cid = localStorage.cid = localStorage.cid || Math.random().toString(36).slice(2, 12);
+const q = () => '&c=' + cid + '&d=' + encodeURIComponent(dev);
+dn.value = localStorage.dev || '';
 const rec = async (onstop) => {stream = stream || await navigator.mediaDevices.getUserMedia({audio:__MIC__});
  chunks=[]; mr=new MediaRecorder(stream, __REC__); mr.ondataavailable=e=>chunks.push(e.data); mr.onstop=onstop; mr.start()};
 tb.onclick=async()=>{if(mr&&mr.state=='recording'){mr.stop();tb.textContent='test record';return}
  await rec(()=>{ta.src=URL.createObjectURL(new Blob(chunks));go.disabled=false}); tb.textContent='stop'};
-go.onclick=()=>{setup.hidden=true;main.hidden=false;next()};
-async function next(){const j=await (await fetch('/next')).json();
+go.onclick=()=>{dev=dn.value.trim();if(!dev){dn.focus();return}localStorage.dev=dev;setup.hidden=true;main.hidden=false;next()};
+const stopped=()=>{t.textContent='recorder stopped, close this page';b.disabled=true};
+async function next(){clearTimeout(tm);let j;
+ try{j=await (await fetch('/next?'+q())).json()}catch(e){return stopped()}
  if(j.done){t.textContent='all done, close this page';b.disabled=true;return}
- id=j.id;c.textContent=j.n+' / '+j.total+'   ['+j.lang+']';t.textContent=j.text}
+ if(j.wait){c.textContent=j.n+' / '+j.total+' recorded';t.textContent='other devices are finishing the last '+j.wait;b.disabled=true;tm=setTimeout(next,5000);return}
+ b.disabled=false;id=j.id;c.textContent=j.n+' / '+j.total+' recorded   ['+j.lang+']';t.textContent=j.text}
 b.onclick=async()=>{if(mr&&mr.state=='recording'){mr.stop();b.textContent='record';b.style.background='';return}
- await rec(async()=>{await fetch('/save?id='+id,{method:'POST',body:new Blob(chunks)});lastId=id;await next()});
+ const was=id;await next();if(b.disabled||id!==was)return;
+ await rec(async()=>{let ok=false;
+  try{const s=await fetch('/save?id='+id+q()+'&m='+encodeURIComponent(stream.getAudioTracks()[0].label),{method:'POST',body:new Blob(chunks,{type:mr.mimeType})});
+   ok=s.ok;if(ok&&(await s.json()).done){t.textContent='all done, close this page';b.disabled=true;return}}catch(e){return stopped()}
+  if(ok)lastId=id;await next();if(!ok)c.textContent='upload failed, please read again   '+c.textContent});
  b.textContent='stop';b.style.background='#f66'};
-r.onclick=async()=>{if(lastId==null)return;await fetch('/retake?id='+lastId,{method:'POST'});await next()};
+r.onclick=async()=>{if(lastId==null)return;try{await fetch('/retake?id='+lastId+q(),{method:'POST'})}catch(e){return stopped()}await next()};
 pl.onclick=()=>{if(lastId!=null)new Audio('/wav?id='+lastId).play()};
 </script>
