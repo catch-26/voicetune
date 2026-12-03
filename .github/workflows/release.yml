@@ -22,9 +22,13 @@ jobs:
         run: |
           v=$(cat VERSION)
           if [ -n "$(git ls-remote --tags origin "refs/tags/v$v")" ]; then echo "v$v already released"; exit 0; fi
-          awk -v h="# $v (" 'index($0, h) == 1 {on = 1; next} on && /^# / {exit} on' CHANGELOG.md > notes.md
-          if ! grep -q . notes.md; then echo "CHANGELOG.md has no section '# $v (<date>)'"; exit 1; fi
           python3 tools/version.py --check
+          awk -v h="# $v" '$0 == h {on = 1; next} on && /^# / {exit} on' CHANGELOG.md > notes.md
+          if ! grep -q . notes.md; then echo "CHANGELOG.md has no section '# $v'"; exit 1; fi
+          mkdir dist
           python3 tools/version.py --archive "dist/voicetune-$v.zip"
-          title=$(grep -m1 "^# $v (" CHANGELOG.md | sed 's/^# //')
-          gh release create "v$v" "dist/voicetune-$v.zip" --target "$GITHUB_SHA" --title "$title" --notes-file notes.md
+          for f in stt/requirements-whisper.lock stt/requirements-parakeet.lock tts/requirements.lock lib/requirements-tools.txt lib/hf_revisions.txt; do echo "# == $f"; cat "$f"; echo; done > "dist/voicetune-$v-lock.txt"
+          { echo "# == pinned sources and uv (run.sh, stt/stage4_*.sh)"; grep -h -o -E '\b([A-Z]+SHA|UVV)=[^ ]+' run.sh stt/stage4_*.sh; } >> "dist/voicetune-$v-lock.txt"
+          (cd dist && sha256sum "voicetune-$v.zip" "voicetune-$v-lock.txt" > SHA256SUMS)
+          printf '\nContent id: `%s`. Exact package, model and source versions: `voicetune-%s-lock.txt` (torch and torchaudio come from the selected PyTorch backend). Verify downloads with `sha256sum -c --ignore-missing SHA256SUMS`.\n' "$(python3 tools/version.py --id)" "$v" >> notes.md
+          gh release create "v$v" "dist/voicetune-$v.zip" "dist/voicetune-$v-lock.txt" dist/SHA256SUMS --target "$GITHUB_SHA" --title "$v" --notes-file notes.md

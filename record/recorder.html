@@ -6,7 +6,7 @@
 <button id=tb style="font-size:1.3em;padding:16px 30px">test record</button>
 <p><audio id=ta controls></audio></p>
 <p style="text-align:left;font-size:0.95em">tips: normal dictation pace, no extra pauses; say punctuation only if you would dictate it; a misread sentence is fine, just tap retake; take a break every 50.</p>
-<p>device name <input id=dn size=14 placeholder="e.g. pixel7"></p>
+<p>device name <input id=dn size=18> (optional)</p>
 <button id=go style="font-size:1.3em;padding:16px 30px" disabled>sounds fine, start</button>
 </div>
 <div id=main hidden>
@@ -15,21 +15,25 @@
 <p><button id=r>retake last</button> <button id=pl>play last</button></p>
 </div>
 <script>
-let id, mr, chunks, lastId, stream, dev, tm;
-const cid = localStorage.cid = localStorage.cid || Math.random().toString(36).slice(2, 12);
+let id, mr, chunks, lastId, stream, dev, tm, hb;
+const cid = localStorage.cid = localStorage.cid || crypto.randomUUID();
+const ua = navigator.userAgent;
+const guess = (/Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\/|FxiOS/.test(ua) ? 'Firefox' : /Chrome\/|CriOS/.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Browser')
+ + ' on ' + (/Android/.test(ua) ? 'Android' : /iPhone|iPad|iPod/.test(ua) ? 'iOS' : /Windows/.test(ua) ? 'Windows' : /CrOS/.test(ua) ? 'ChromeOS' : /Macintosh|Mac OS X/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : 'unknown OS');
 const q = () => '&c=' + cid + '&d=' + encodeURIComponent(dev);
-dn.value = localStorage.dev || '';
+dn.value = localStorage.dev || guess;
 const rec = async (onstop) => {stream = stream || await navigator.mediaDevices.getUserMedia({audio:__MIC__});
  chunks=[]; mr=new MediaRecorder(stream, __REC__); mr.ondataavailable=e=>chunks.push(e.data); mr.onstop=onstop; mr.start()};
 tb.onclick=async()=>{if(mr&&mr.state=='recording'){mr.stop();tb.textContent='test record';return}
  await rec(()=>{ta.src=URL.createObjectURL(new Blob(chunks));go.disabled=false}); tb.textContent='stop'};
-go.onclick=()=>{dev=dn.value.trim();if(!dev){dn.focus();return}localStorage.dev=dev;setup.hidden=true;main.hidden=false;next()};
-const stopped=()=>{t.textContent='recorder stopped, close this page';b.disabled=true};
-async function next(){clearTimeout(tm);let j;
+go.onclick=()=>{dev=dn.value.trim()||guess;localStorage.dev=dev;setup.hidden=true;main.hidden=false;next()};
+const stopped=()=>{clearInterval(hb);t.textContent='recorder stopped, close this page';b.disabled=true};
+const beat=async()=>{let s;try{s=await fetch('/beat?id='+id+q(),{method:'POST'})}catch(e){return}if(s.status==409&&!(mr&&mr.state=='recording'))next()};
+async function next(){clearTimeout(tm);clearInterval(hb);let j;
  try{j=await (await fetch('/next?'+q())).json()}catch(e){return stopped()}
  if(j.done){t.textContent='all done, close this page';b.disabled=true;return}
  if(j.wait){c.textContent=j.n+' / '+j.total+' recorded';t.textContent='other devices are finishing the last '+j.wait;b.disabled=true;tm=setTimeout(next,5000);return}
- b.disabled=false;id=j.id;c.textContent=j.n+' / '+j.total+' recorded   ['+j.lang+']';t.textContent=j.text}
+ b.disabled=false;id=j.id;hb=setInterval(beat,__BEAT__);c.textContent=j.n+' / '+j.total+' recorded   ['+j.lang+']';t.textContent=j.text}
 b.onclick=async()=>{if(mr&&mr.state=='recording'){mr.stop();b.textContent='record';b.style.background='';return}
  const was=id;await next();if(b.disabled||id!==was)return;
  await rec(async()=>{let ok=false;

@@ -59,7 +59,7 @@ cd voicetune
 ./run.sh
 ```
 
-Or download `voicetune-<id>.zip` from the releases page and unpack it.
+Or download `voicetune-<version>.zip` from the releases page and unpack it.
 
 `run.sh` is the only entry point. It installs what is missing, then runs the selected workflow:
 
@@ -89,10 +89,10 @@ When recording starts, the terminal prints a URL such as `https://<ip>:8443/?k=<
 
 1. Open the URL in a browser, on the same machine or on a phone in the same network.
 2. Accept the warning about the self-signed certificate.
-3. Enter a device name, do the microphone check and listen to the playback.
+3. Check the device name (prefilled with browser and system, for example "Firefox on Linux"; optional), do the microphone check and listen to the playback.
 4. Read each sentence aloud.
 
-Several devices can record at the same time with the same URL. Each device gets a different sentence, which stays reserved for it for 5 minutes after it was shown or recording started. The counter shows the sentences recorded on all devices. Each entry in `data/manifest.jsonl` stores the device name (`device`) and the browser's microphone name (`mic`), so you can see which microphone recorded which sentence. Recording with several microphones keeps the noise of one microphone out of the fine-tune.
+Several devices can record at the same time with the same URL. Each device gets a different sentence, which stays reserved for it while the page is open: the page renews the reservation every 15 seconds, and it ends 45 seconds after the last renewal, for example when the page is closed or the browser crashed. `RECORDER_LEASE_S` changes the 45 seconds; renewals come every third of it. The counter shows the sentences recorded on all devices. Each entry in `data/manifest.jsonl` stores the device name (`device`) and the browser's microphone name (`mic`), so you can see which microphone recorded which sentence. Recording with several microphones keeps the noise of one microphone out of the fine-tune.
 
 With several languages, the prompts alternate between them and show the language tag. You can stop at any time. Run `./run.sh` again to continue where you stopped.
 
@@ -316,12 +316,18 @@ The recorder page is `record/recorder.html`. `record/stage1_record.py` serves it
 
 ## Versioning
 
-Each release has a 5-character id (`[a-z0-9]`) derived from a hash of the shipped files. It is stored in `VERSION` and used in the archive name `voicetune-<id>.zip`.
+Releases are named by date: version `YYYY.MM.DD`, tag `vYYYY.MM.DD`, with `.2`, `.3` and so on for further releases on the same day. A later name is a newer release. The version is stored in `VERSION` and used in the archive name `voicetune-<version>.zip`.
 
-- `python3 tools/version.py` prints the id.
-- `python3 tools/version.py --write` stores it in `VERSION`.
+Each release also has:
 
-The hash covers every tracked file except `VERSION` and the paths marked `export-ignore` in `.gitattributes` (CI, tests, tools, CHANGELOG). The same files give the same id; any change gives a new one. Changes are listed in `CHANGELOG.md`.
+- `voicetune-<version>-lock.txt`: the exact versions of the Python packages (except torch and torchaudio, which come from the selected PyTorch backend), uv tools, Hugging Face models and pinned source commits.
+- `SHA256SUMS`: check a download with `sha256sum -c --ignore-missing SHA256SUMS`.
+- A content id in the release notes: 5 characters derived from a hash of the shipped files. Two releases with the same content id ship the same files.
+
+- `python3 tools/version.py` prints the next version for today, `--write` stores it in `VERSION`.
+- `python3 tools/version.py --id` prints the content id. The hash covers every tracked file except `VERSION` and the paths marked `export-ignore` in `.gitattributes` (CI, tests, tools, CHANGELOG).
+
+Changes are listed in `CHANGELOG.md`. Releases before 2026-12-03 were untagged commits on `main`; release `lx0jt` (2026-12-03) is named by its content id.
 
 ## License
 

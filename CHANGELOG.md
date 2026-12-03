@@ -1,10 +1,13 @@
 # Changelog
 
-Each release has a section headed `# <id> (<YYYY-MM-DD>)`, newest at the top, where `<id>` is the value in VERSION.
+Each release has a section headed `# <version>`, newest at the top, where `<version>` is the release date `YYYY.MM.DD` (`.2`, `.3` for further releases that day) and the value in VERSION.
+
+Releases before 2026-12-03 were untagged commits on main.
 
 # Unreleased
 
-- Several devices can record at the same time. Each device gets a different sentence, reserved for it for 5 minutes, and the counter shows the sentences recorded on all devices. The recorder asks for a device name, and `data/manifest.jsonl` stores it with the microphone name in `device` and `mic`.
+- Releases are named by date, `vYYYY.MM.DD`, and include `SHA256SUMS` and `voicetune-<version>-lock.txt` with the exact package, model and source versions. The content id moves to the release notes.
+- Several devices can record at the same time. Each device gets a different sentence, reserved for it while the page renews it every 15 seconds and released 45 seconds after the last renewal, and the counter shows the sentences recorded on all devices. The recorder prefills an editable device name from the browser and system (for example "Firefox on Linux"), and `data/manifest.jsonl` stores it with the microphone name in `device` and `mic`.
 - The recorder keeps uploads from Safari as `data/raw/<id>.m4a` and from Firefox as `.ogg` instead of `.webm`, and answers with an error instead of closing the connection when an upload cannot be decoded.
 
 # lx0jt (2026-12-03)
