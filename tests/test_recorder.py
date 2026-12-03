@@ -60,7 +60,7 @@ def test_page_and_next(tmp_path, run, mic):
     p, base = start(tmp_path, run)
     try:
         page = get(base + "/").decode()
-        assert mic in page and "__MIC__" not in page and "__REC__" not in page
+        assert mic in page and "__" not in page and "setInterval(beat,15000)" in page and "crypto.randomUUID()" in page
         assert json.loads(get(base + "/next")) == {"id": 0, "lang": "en", "text": "the first test sentence", "n": 0, "total": 2}
     finally:
         p.kill()
@@ -105,6 +105,7 @@ def test_rejects_bad_ids_and_paths(tmp_path):
         assert status(base + "/save?id=-1", b"x") == 400
         assert status(base + "/retake?id=abc", b"") == 400
         assert status(base + "/other?id=0", b"x") == 400
+        assert status(base + "/beat?id=9", b"") == 400
         assert status(base + "/wav?id=0") == 404
         assert status(base + "/wav?id=99") == 404
         assert not (tmp_path / "data/manifest.jsonl").exists()
@@ -171,5 +172,22 @@ def test_save_tags_device_and_retake_returns_to_device(tmp_path):
         assert status(base + "/save?id=2&c=a", clip.read_bytes()) == 409
         assert status(base + "/save?id=2&c=b", b"not audio") == 422
         assert not [f for f in os.listdir(tmp_path / "data/raw") if f.endswith(".tmp")]
+    finally:
+        p.kill()
+
+
+def test_heartbeat_keeps_lease(tmp_path):
+    p, base = start(tmp_path, "stt", lease=1.5)
+    try:
+        assert json.loads(get(base + "/next?c=a"))["id"] == 0
+        for _ in range(3):
+            time.sleep(0.6)
+            assert status(base + "/beat?id=0&c=a", b"") == 200
+        assert status(base + "/beat?id=0&c=b", b"") == 409
+        assert json.loads(get(base + "/next?c=b"))["id"] == 1
+        time.sleep(2)
+        assert status(base + "/beat?id=0&c=a", b"") == 409
+        assert json.loads(get(base + "/next?c=c"))["id"] == 0
+        assert status(base + "/retake?id=0&c=a", b"") == 409
     finally:
         p.kill()
