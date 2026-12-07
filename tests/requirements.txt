@@ -1,7 +1,7 @@
 jiwer==4.0.0
 numpy==2.5.5
-packaging==26.3
+packaging==26.4
 pytest==9.2.0
-ruff==0.17.5
+ruff==0.17.6
 shellcheck-py==0.11.0.1
 soundfile==0.14.0
