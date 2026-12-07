@@ -78,10 +78,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: release id matches VERSION when a release section is pending
+      - name: VERSION is a valid release version when a release section is pending
         run: |
           v=$(cat VERSION)
-          if grep -q "^# $v (" CHANGELOG.md && [ -z "$(git ls-remote --tags origin "refs/tags/v$v")" ]; then
+          if grep -Fqx "# $v" CHANGELOG.md && [ -z "$(git ls-remote --tags origin "refs/tags/v$v")" ]; then
             python3 tools/version.py --check
           else
             echo "no pending release for $v"

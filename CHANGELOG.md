@@ -1,10 +1,20 @@
 # Changelog
 
-Each release has a section headed `# <id> (<YYYY-MM-DD>)`, newest at the top, where `<id>` is the value in VERSION.
+Each release has a section headed `# <version>`, newest at the top, where `<version>` is the release date `YYYY.MM.DD` (`.2`, `.3` for further releases that day) and the value in VERSION.
+
+Releases before 2026-12-03 were untagged commits on main.
 
 # Unreleased
 
 - The NVIDIA PyTorch build option is now `cu132` (CUDA 13.2) instead of `cu128`, which gets no builds for current PyTorch releases. Existing setups keep the value in `config.env`; to switch, set `TORCH_BACKEND=cu132` there and delete `.venv-<engine>`.
+- Releases are named by date, `vYYYY.MM.DD`, and include `SHA256SUMS` and `voicetune-<version>-lock.txt` with the exact package, model and source versions. The content id moves to the release notes.
+- Several devices can record at the same time. Each device gets a different sentence, reserved for it while the page renews it every 15 seconds and released 45 seconds after the last renewal, and the counter shows the sentences recorded on all devices. The recorder prefills an editable device name from the browser and system (for example "Firefox on Linux"), and `data/manifest.jsonl` stores it with the microphone name in `device` and `mic`.
+- The recorder keeps uploads from Safari as `data/raw/<id>.m4a` and from Firefox as `.ogg` instead of `.webm`, and answers with an error instead of closing the connection when an upload cannot be decoded.
+
+# lx0jt (2026-12-03)
+
+- `run.sh` installs each environment with a lock file next to its requirements (`stt/requirements-whisper.lock`, `stt/requirements-parakeet.lock`, `tts/requirements.lock`), so every package except torch and torchaudio gets the same version on every install.
+- Updated Python packages, among them transformers 5.24.1 for Whisper, huggingface_hub 2.5.0 for Whisper and Parakeet, pyyaml 6.0.4 for TTS, and cmake 4.4.5 and ziglang 0.17.1 for the uv tools.
 - lightning is no longer pinned directly for Parakeet. NeMo 3.0.0 allows only lightning 2.4.0 or older, and the version now comes from `stt/requirements-parakeet.lock` (still 2.4.0).
 - The TTS workflow can train an English voice. The new `TTS_LANG` setting (`de` or `en`) picks the prompts, the phonemizer, the Whisper language for the clip check and evaluation, and the default base weights (Kokoro-82M v1.0 for English). German works as before; output files are now named `kokoro-<lang>-<voice>.*`.
 - Pin espeakng-loader 0.2.4 (bundled espeak-ng 1.52.0), phonemizer-fork 3.3.2 and spaCy 3.8.18 for TTS, and install the spaCy model en_core_web_sm 3.8.0 from a pinned URL with sha256 instead of downloading it at run time.
