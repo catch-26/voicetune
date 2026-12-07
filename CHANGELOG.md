@@ -6,6 +6,7 @@ Releases before 2026-12-03 were untagged commits on main.
 
 # Unreleased
 
+- The NVIDIA PyTorch build option is now `cu132` (CUDA 13.2) instead of `cu128`, which gets no builds for current PyTorch releases. Existing setups keep the value in `config.env`; to switch, set `TORCH_BACKEND=cu132` there and delete `.venv-<engine>`.
 - Releases are named by date, `vYYYY.MM.DD`, and include `SHA256SUMS` and `voicetune-<version>-lock.txt` with the exact package, model and source versions. The content id moves to the release notes.
 - Several devices can record at the same time. Each device gets a different sentence, reserved for it while the page renews it every 15 seconds and released 45 seconds after the last renewal, and the counter shows the sentences recorded on all devices. The recorder prefills an editable device name from the browser and system (for example "Firefox on Linux"), and `data/manifest.jsonl` stores it with the microphone name in `device` and `mic`.
 - The recorder keeps uploads from Safari as `data/raw/<id>.m4a` and from Firefox as `.ogg` instead of `.webm`, and answers with an error instead of closing the connection when an upload cannot be decoded.
