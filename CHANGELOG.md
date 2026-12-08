@@ -9,6 +9,7 @@ Releases before 2026-12-03 were untagged commits on main.
 - Releases are named by date, `vYYYY.MM.DD`, and include `SHA256SUMS` and `voicetune-<version>-lock.txt` with the exact package, model and source versions. The content id moves to the release notes.
 - Several devices can record at the same time. Each device gets a different sentence, reserved for it while the page renews it every 15 seconds and released 45 seconds after the last renewal, and the counter shows the sentences recorded on all devices. The recorder prefills an editable device name from the browser and system (for example "Firefox on Linux"), and `data/manifest.jsonl` stores it with the microphone name in `device` and `mic`.
 - The recorder keeps uploads from Safari as `data/raw/<id>.m4a` and from Firefox as `.ogg` instead of `.webm`, and answers with an error instead of closing the connection when an upload cannot be decoded.
+- TTS uses transformers 5.24.1 and huggingface_hub 2.5.0, the same as Whisper, instead of transformers 4.57.6. This clears five transformers advisories (GHSA-69w3-r845-3855, GHSA-29pf-2h5f-8g72, GHSA-fgcw-684q-jj6r, GHSA-xrqw-3rrv-vx5w, GHSA-x9r9-c232-4q39).
 
 # lx0jt (2026-12-03)
 

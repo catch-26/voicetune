@@ -34,7 +34,7 @@ def test_transformers_major_versions():
             r = Requirement(line.strip()) if line.strip() else None
             if r and r.name == "transformers":
                 return Version(next(iter(r.specifier)).version)
-    assert version("tts/requirements.txt").major == 4
+    assert version("tts/requirements.txt") >= Version("5.10")
     assert version("stt/requirements-whisper.txt") >= Version("5.3")
 
 
