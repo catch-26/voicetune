@@ -49,6 +49,7 @@ def test_hf_revisions_pinned():
     run = open(os.path.join(ROOT, "run.sh"), encoding="utf8").read()
     for repo in ["nvidia/parakeet-tdt-0.6b-v3", "openai/whisper-large-v3-turbo", "kikiri-tts/kikiri-german-base-51speakers-synthetic", "hexgrad/Kokoro-82M"]:
         assert repo in run and repo in pins, repo
+    assert "microsoft/wavlm-base-plus" in pins
     for size in ["tiny.en", "tiny", "base", "small"]:
         assert "openai/whisper-" + size in pins
 
