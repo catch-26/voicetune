@@ -14,6 +14,7 @@ httpx2==2.16.2
 httpx2-jsfetch==1.0 ; sys_platform == 'emscripten'
 idna==3.20
 jinja2==3.1.6
+kernels==0.19.1
 markdown-it-py==4.3.0
 markupsafe==3.0.4
 mdurl==0.1.2
@@ -34,6 +35,7 @@ setuptools==84.2.1
 shellingham==1.5.4
 sympy==1.14.0
 tokenizers==0.23.3
+tomlkit==0.15.3
 tqdm==4.70.1
 truststore==0.10.5 ; sys_platform != 'emscripten'
 typer==0.29.3
