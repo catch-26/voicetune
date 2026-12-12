@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-TCSHA=91170d3fec4814f219876047a3dbcb0a849f60a9
-TCTREE=26109332f298de24949eacc7283b4808a8afa1ed372466ea351bc1b660054784
+TCSHA=009bcf1ce218f8fd5be88ee255ce456bce246610
+TCTREE=28a3a3e5c8e1d1a12f382d378b52f0b946ad3a34f742a4680387709bda51e0cf
 TP="$DOWNLOAD_DIR/third_party"; mkdir -p "$TP" "$OUT_DIR"
 source stt/ggml_build.sh
 get() {
