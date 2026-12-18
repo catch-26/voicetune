@@ -25,7 +25,7 @@ GIT = [
     ("stt/stage4_whisper.sh", "OWSHA", "OWTREE", "openai/whisper"),
     ("stt/stage4_parakeet.sh", "TCSHA", "TCTREE", "handy-computer/transcribe.cpp"),
 ]
-LOCKS = [("stt/requirements-whisper.txt", "3.13"), ("stt/requirements-parakeet.txt", "3.12"), ("tts/requirements.txt", "3.12")]
+LOCKS = [("stt/requirements-whisper.txt", "3.13"), ("stt/requirements-parakeet.txt", "3.12"), ("tts/requirements.txt", "3.13")]
 URL_REQS = [("semidark/misaki", ["tts/tts_lang.py"]), ("resemble-ai/monotonic_align", [])]
 
 
