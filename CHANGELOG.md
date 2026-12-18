@@ -6,6 +6,8 @@ Releases before 2026-12-03 were untagged commits on main.
 
 # Unreleased
 
+- The NVIDIA PyTorch build option is now `cu132` (CUDA 13.2) instead of `cu128`, which gets no builds for current PyTorch releases. Existing setups keep the value in `config.env`; to switch, set `TORCH_BACKEND=cu132` there and delete `.venv-<engine>`.
+
 # 2026.12.18
 
 - Bump transformers from 5.24.1 to 5.27.0 for Whisper and TTS.

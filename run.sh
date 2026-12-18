@@ -12,7 +12,7 @@ RUN=${1:-}
 OS=$(uname -s)
 if [ ! -f config.env ]; then
   echo "first run: answer or press enter for the default"
-  TORCH_BACKEND=$(ask "torch build: rocm7.2 (AMD), cpu, cu128 (NVIDIA), or auto" "$([ "$OS" = Darwin ] && echo cpu || echo rocm7.2)")
+  TORCH_BACKEND=$(ask "torch build: rocm7.2 (AMD), cpu, cu132 (NVIDIA), or auto" "$([ "$OS" = Darwin ] && echo cpu || echo rocm7.2)")
   ENGINE=$(ask "engine: parakeet (-> Offline Voice Input, GGUF) | whisper (-> FUTO Keyboard, GGML)" parakeet)
   WHISPER_MODEL=; PARAKEET_MODEL=
   if [ "$ENGINE" = parakeet ]; then
