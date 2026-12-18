@@ -6,6 +6,14 @@ Releases before 2026-12-03 were untagged commits on main.
 
 # Unreleased
 
+# 2026.12.18
+
+- Bump transformers from 5.24.1 to 5.27.0 for Whisper and TTS.
+- Bump huggingface_hub from 2.5.0 to 2.7.0 for Whisper, Parakeet and TTS.
+- Bump tensorboard from 2.21.0 to 2.22.0, pandas from 3.1.1 to 3.1.2 and spaCy from 3.8.18 to 3.8.21 for TTS.
+- Bump cmake from 4.4.5 to 4.5.1 and cryptography from 50.0.2 to 51.0.1 for the uv tools.
+- The locked packages in `stt/requirements-whisper.lock` and `tts/requirements.lock` are updated.
+
 # 2026.12.10
 
 - Releases are named by date, `vYYYY.MM.DD`, and include `SHA256SUMS` and `voicetune-<version>-lock.txt` with the exact package, model and source versions. The content id moves to the release notes.
