@@ -10,5 +10,6 @@ nvidia/parakeet-tdt_ctc-110m 431a349f3051ab85c22b9b7a2741b5fe77065665
 nvidia/parakeet-ctc-0.6b ad09ba1cc62743fbc9814de5d2016fca9096485a
 kikiri-tts/kikiri-german-base-51speakers-synthetic 0d15d026c94423b00bbdfc6644b0910c8daa29a9
 hexgrad/Kokoro-82M f3ff3571791e39611d31c381e3a41a3af07b4987
+microsoft/wavlm-base-plus 4c66d4806a428f2e922ccfa1a962776e232d487b
 datasets/google/fleurs@refs/convert/parquet 168de341b3db6859a9bac1c50a2ef5e3b47647e0
 datasets/google/fleurs@main 70bb2e84b976b7e960aa89f1c648e09c59f894dd

@@ -1,5 +1,5 @@
 import glob, importlib.util, json, os, pickle, shutil, subprocess, sys, jiwer, librosa, soundfile as sf, torch, yaml
-from huggingface_hub import hf_hub_download, list_repo_files
+from huggingface_hub import hf_hub_download, list_repo_files, snapshot_download
 from hf_pins import rev
 from transformers import WhisperProcessor, WhisperForConditionalGeneration
 from common import DEV, norm
@@ -35,6 +35,7 @@ cfg.update(batch_size=int(os.environ["TTS_BATCH"]), epochs_1st=E1, epochs_2nd=E2
            first_stage_path="first_stage.pth", load_only_params=True, second_stage_load_pretrained=False)
 cfg["data_params"].update(train_data=f"{D}/train_list.txt", val_data=f"{D}/val_list.txt", root_path=f"{D}/wav",
                           OOD_data=f"{K}/training/OOD_texts.txt" if LANG == "de" else f"{D}/ood.txt", num_workers=min(8, os.cpu_count() or 1))
+W = cfg["model_params"]["slm"]["model"]; cfg["model_params"]["slm"]["model"] = snapshot_download(W, revision=rev(W), allow_patterns=["*.json", "*.bin", "*.safetensors"])
 yaml.safe_dump(cfg, open(f"{M}/config.yml", "w"), allow_unicode=True, sort_keys=False)
 
 patch(ST)
