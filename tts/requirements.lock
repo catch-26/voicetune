@@ -24,7 +24,7 @@ cymem==2.0.16
 decorator==5.3.2
 dlinfo==2.0.0
 docopt==0.6.2
-filelock==4.5.0
+filelock==4.5.1
 fonttools==4.69.1
 fsspec==2026.9.0
 grpcio==1.86.0
