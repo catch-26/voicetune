@@ -6,6 +6,16 @@ Releases before 2026-12-03 were untagged commits on main.
 
 # Unreleased
 
+# 2026.12.22
+
+- Security: Parakeet uses lightning 2.6.6 instead of 2.4.0 (GHSA-qqmf-gpg7-g8gw).
+- Bump nemo_toolkit from 3.0.0 to 3.1.0 for Parakeet. It requires lhotse 2.0.0a6, a pre-release.
+- Bump transformers from 5.27.0 to 5.27.1 for Whisper.
+- Bump huggingface_hub from 2.7.0 to 2.8.0 for Whisper and Parakeet.
+- Without a system uv, `run.sh` installs uv 0.13.14. The export step uses whisper.cpp 1cffd26 and transcribe.cpp fcdf11c. The FLEURS dataset revision is updated to d5f215a.
+- The locked packages in `stt/requirements-whisper.lock`, `stt/requirements-parakeet.lock` and `tts/requirements.lock` are updated.
+- To get the new versions in an existing checkout, delete the `.venv-*` folders and run `run.sh` again.
+
 # 2026.12.18
 
 - Bump transformers from 5.24.1 to 5.27.0 for Whisper and TTS.
