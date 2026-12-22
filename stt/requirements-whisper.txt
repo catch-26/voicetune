@@ -1,7 +1,7 @@
 torch
-transformers==5.27.0
+transformers==5.27.1
 accelerate==1.16.0
-huggingface_hub==2.7.0
+huggingface_hub==2.8.0
 pyarrow==26.0.1
 soundfile==0.14.0
 jiwer==4.0.0
