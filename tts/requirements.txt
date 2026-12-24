@@ -1,11 +1,11 @@
 torch
 torchaudio
 accelerate==1.16.0
-transformers==5.27.0
-huggingface_hub==2.7.0
-librosa==1.0.1
+transformers==5.27.1
+huggingface_hub==2.8.0
+librosa==1.1.0
 soundfile==0.14.0
-pyyaml==6.0.4
+pyyaml==6.0.5
 tensorboard==2.22.0
 munch==4.0.0
 einops==0.8.2
@@ -14,7 +14,7 @@ matplotlib==3.11.2
 pandas==3.1.2
 scipy==1.18.1
 click==8.5.1
-tqdm==4.70.1
+tqdm==4.70.2
 loguru==0.8.0
 numpy==2.5.5
 pyarrow==26.0.1

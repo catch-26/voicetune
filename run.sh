@@ -76,7 +76,7 @@ if [[ $RUN == *tts* ]]; then
     python3 lib/fetch.py "$G/kikiri-tts/archive/$KSHA.tar.gz" "$KIKIRI" "tree:$KTREE"; python3 lib/fetch.py "$G/StyleTTS2/archive/$SSHA.tar.gz" "$KIKIRI/StyleTTS2" "tree:$STREE"; python3 lib/fetch.py "$G/kokoro/archive/$OSHA.tar.gz" "$KIKIRI/kokoro" "tree:$OTREE"
     touch "$KIKIRI/.ok"
   fi
-  venv .venv-tts 3.12 tts/requirements.txt; PYT=.venv-tts/bin/python
+  venv .venv-tts 3.13 tts/requirements.txt; PYT=.venv-tts/bin/python
   export PYTHONPATH="$PYTHONPATH:$KIKIRI/kokoro:$KIKIRI/StyleTTS2"
   EL=$($PYT -c 'import espeakng_loader, os; print(os.path.dirname(espeakng_loader.__file__))')
   if [ "$OS" = Linux ] && have espeak-ng && [ ! -L "$EL/libespeak-ng.so" ]; then
