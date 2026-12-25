@@ -17,7 +17,7 @@ click==8.5.1
 tqdm==4.70.2
 loguru==0.8.0
 numpy==2.5.5
-pyarrow==26.0.1
+pyarrow==27.0.0
 jiwer==4.0.0
 espeakng-loader==0.2.4
 phonemizer-fork==3.3.2
