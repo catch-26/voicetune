@@ -6,6 +6,8 @@ Releases before 2026-12-03 were untagged commits on main.
 
 # Unreleased
 
+- The NVIDIA PyTorch build option is now `cu132` (CUDA 13.2) instead of `cu128`, which gets no builds for current PyTorch releases. Existing setups keep the value in `config.env`; to switch, set `TORCH_BACKEND=cu132` there and delete `.venv-<engine>`.
+
 # 2026.12.22
 
 - Security: Parakeet uses lightning 2.6.6 instead of 2.4.0 (GHSA-qqmf-gpg7-g8gw).
