@@ -206,7 +206,7 @@ The espeak-ng version is written to `<out>/kokoro-<lang>-<voice>.g2p.txt`. To us
 
 ## Hardware
 
-`TORCH_BACKEND` sets the PyTorch build: `rocm7.2` (AMD, default), `cu128` (NVIDIA), `cpu` or `auto`. When no GPU is found, `run.sh` asks whether to continue on the CPU. `DEVICE=cpu ./run.sh` forces the CPU.
+`TORCH_BACKEND` sets the PyTorch build: `rocm7.2` (AMD, default), `cu132` (NVIDIA), `cpu` or `auto`. When no GPU is found, `run.sh` asks whether to continue on the CPU. `DEVICE=cpu ./run.sh` forces the CPU.
 
 With several GPUs, the first run lists them and asks which one to use. The answer is saved as `GPU=` in `config.env`. Delete that line to be asked again.
 
@@ -220,7 +220,7 @@ All settings are in `config.env`. The main ones:
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `TORCH_BACKEND` | `rocm7.2` | PyTorch build: `rocm7.2`, `cu128`, `cpu`, `auto` |
+| `TORCH_BACKEND` | `rocm7.2` | PyTorch build: `rocm7.2`, `cu132`, `cpu`, `auto` |
 | `ENGINE` | `parakeet` | STT engine: `parakeet` or `whisper` |
 | `PARAKEET_MODEL` | `nvidia/parakeet-tdt-0.6b-v3` | Parakeet model id or local `.nemo` path |
 | `WHISPER_MODEL` | `base` | Whisper size |
