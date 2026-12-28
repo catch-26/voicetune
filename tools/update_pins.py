@@ -6,7 +6,7 @@ With --verify: download every hashed archive and file and check its hash.
 With --locks: recompile the *.lock files for the current requirements,
 keeping locked versions where possible (used on Dependabot branches).
 """
-import datetime, hashlib, json, os, re, subprocess, sys, tempfile, urllib.parse, urllib.request
+import datetime, hashlib, json, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.environ.get("PINS_ROOT", HERE)
@@ -38,7 +38,13 @@ def when(s): return datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
 def get(url, raw=False):
     h = {"User-Agent": "voicetune-pins"}
     if url.startswith("https://api.github.com/") and os.environ.get("GITHUB_TOKEN"): h["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
-    data = urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=60).read()
+    for wait in (5, 15, 45, None):
+        try:
+            data = urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=60).read()
+            break
+        except urllib.error.HTTPError as e:
+            if wait is None or e.code not in (429, 500, 502, 503, 504): raise
+            print(f"HTTP {e.code} for {url}, retrying in {wait} s", file=sys.stderr); time.sleep(wait)
     return data if raw else json.loads(data)
 
 
