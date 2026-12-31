@@ -4,9 +4,13 @@ Each release has a section headed `# <version>`, newest at the top, where `<vers
 
 Releases before 2026-12-03 were untagged commits on main.
 
-# Unreleased
+# 2026.12.31
 
+- The TTS environment uses Python 3.13 instead of 3.12. In an existing checkout, delete `.venv-tts` and run `run.sh` again.
 - The NVIDIA PyTorch build option is now `cu132` (CUDA 13.2) instead of `cu128`, which gets no builds for current PyTorch releases. Existing setups keep the value in `config.env`; to switch, set `TORCH_BACKEND=cu132` there and delete `.venv-<engine>`.
+- Bump pyarrow from 26.0.1 to 27.0.0 for Whisper, Parakeet and TTS.
+- Bump transformers from 5.27.0 to 5.27.1, huggingface_hub from 2.7.0 to 2.8.0, librosa from 1.0.1 to 1.1.0, pyyaml from 6.0.4 to 6.0.5 and tqdm from 4.70.1 to 4.70.2 for TTS.
+- To get the new versions for Whisper and Parakeet in an existing checkout, delete `.venv-whisper` and `.venv-parakeet` and run `run.sh` again.
 
 # 2026.12.22
 
