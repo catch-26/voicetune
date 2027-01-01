@@ -15,6 +15,10 @@ updates:
       interval: daily
       time: "03:00"
       timezone: Europe/Vienna
+    ignore:
+      # numba 0.68.1 (required by librosa) needs numpy below 2.6
+      - dependency-name: numpy
+        versions: [">=2.6"]
     groups:
       python:
         patterns: ["*"]
