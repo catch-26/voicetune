@@ -6,7 +6,7 @@ have() { command -v "$1" >/dev/null; }
 pin() { grep -m1 "^$1==" lib/requirements-tools.txt; }
 kv() { if [[ $2 =~ ^[[:alnum:]_.,/:+@-]*$ ]]; then printf '%s=%s\n' "$1" "$2"; else printf '%s=%q\n' "$1" "$2"; fi; }
 need() { declare -p "$1" >/dev/null 2>&1 && return; local v=$2; [ -z "${3:-}" ] || v=$(ask "$3" "$2"); kv "$1" "$v" >> config.env; export "$1=$v"; }
-UVV=0.13.14 KSHA=a12d0410e89841e6f3c09958ae5c072f90ae1d49 SSHA=b1956da84bf4a6ccc88f2440078024f1c4bfec7d OSHA=b96fef95e6a746495f92443fac7c688f90fc57fc
+UVV=0.14.0 KSHA=a12d0410e89841e6f3c09958ae5c072f90ae1d49 SSHA=b1956da84bf4a6ccc88f2440078024f1c4bfec7d OSHA=b96fef95e6a746495f92443fac7c688f90fc57fc
 KTREE=bdaf03fb826b838f646522b43e79292e08a4ab07c1505f8da7dbb775e2d7888f STREE=343aa3effe06e56737a082fb86e23ce4071ebfb19bed7de7b9755745db10af3c OTREE=6c0ed35517e882f43291a1d61881ea5f241717b74c3a0053cdc14ce3ebe57f33
 RUN=${1:-}
 OS=$(uname -s)
@@ -60,10 +60,10 @@ mkdir -p data/wav models "$OUT_DIR" "$DOWNLOAD_DIR" "$T/bin"
 have uv || {
   A=$(uname -m); [ "$A" = arm64 ] && A=aarch64; [ "$OS" = Darwin ] && A=$A-apple-darwin || A=$A-unknown-linux-gnu
   case $A in
-    x86_64-unknown-linux-gnu) s=7102a7a85acbd33cd847451ead0b1e955ce28029e17ddb6bcc2bbc35f8fa2595 ;;
-    aarch64-unknown-linux-gnu) s=491d65a789c851fd4c05d7bcd053086bcfd0c949f4bacf80dff267da2d2b16bc ;;
-    x86_64-apple-darwin) s=6d070845aa31c6733cc1e6e1900ffbbbfbaad6069a5a52a6ce5f745f179c9c3b ;;
-    aarch64-apple-darwin) s=698daab0890891db80485b6f400c1952b322c651f0a2a0213ce933da91e6a368 ;;
+    x86_64-unknown-linux-gnu) s=5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9 ;;
+    aarch64-unknown-linux-gnu) s=8c02faed8eca1fba99194a9ee56c4795ff78d894bb28559cc2898257d7a88fef ;;
+    x86_64-apple-darwin) s=07fdb9ee2c47f75a690aa112499a47795d16f4d4c6003e1fb039d129a7f75f45 ;;
+    aarch64-apple-darwin) s=9f29a3f22aff771cb5695eb5e3f77e359177e6d09ea0278b0aa3928ec6b63fb1 ;;
     *) echo "uv not found and no pinned build for $A: install uv and rerun"; exit 1 ;;
   esac
   echo "uv not found, installing uv $UVV into $T/bin"; python3 lib/fetch.py "https://github.com/astral-sh/uv/releases/download/$UVV/uv-$A.tar.gz" "$T/bin" "$s"
